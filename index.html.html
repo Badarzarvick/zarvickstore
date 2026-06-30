@@ -1,0 +1,400 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>zarvick game</title>
+<style>
+body {
+    background: black;
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    margin: 0;
+    padding: 0;
+    overflow: hidden;
+    color: white;
+}
+
+#jumlahgameBox {
+    position: absolute;
+    right: 1100px;
+    top: 5px;
+    width: 170px;
+    height: 35px;
+    font-size: 20px;
+    border-radius: 12px;
+    background: black;
+    color: white;
+    box-shadow: 0 0 8px rgba(255, 255, 255, 0.5);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    z-index: 10;
+}
+
+/* Base style untuk semua tombol game */
+.btn-game {
+    position: absolute;
+    width: 180px;
+    height: 65px;
+    font-size: 17px;
+    border-radius: 12px;
+    background: white;
+    color: black;
+    border: none;
+    box-shadow: 0 0 5px black;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    z-index: 10;
+    font-weight: bold;
+}
+
+.btn-game:hover {
+    background: #e0e0e0;
+    transform: scale(1.05);
+}
+
+/* Status jika game sudah didownload di store */
+.btn-game.downloaded {
+    background: #4CAF50;
+    color: white;
+    box-shadow: 0 0 10px #4CAF50;
+}
+
+/* Posisi tombol-tombol sesuai layout asli */
+#btngame1{ right:1080px; top:120px; }
+#btngame2{ right:1080px; top:220px; }
+#btngame3{ right:1080px; top:320px; }
+#btngame4{ right:1080px; top:420px; }
+
+#btngame5{ right:800px; top:120px; }
+#btngame6{ right:800px; top:220px; }
+#btngame7{ right:800px; top:320px; }
+#btngame8{ right:800px; top:420px; }
+
+#btngame9{ right:520px; top:120px; }
+#btngame10{ right:520px; top:220px; }
+#btngame11{ right:520px; top:320px; }
+#btngame12{ right:520px; top:420px; }
+
+/* MODAL ALA PLAYSTORE */
+.modal {
+    display: none;
+    position: fixed;
+    top: 0; left: 0; width: 100%; height: 100%;
+    background: rgba(0,0,0,0.85);
+    justify-content: center;
+    align-items: center;
+    z-index: 1000;
+}
+.modal-content {
+    background: #1e1e1e;
+    color: white;
+    padding: 30px;
+    border-radius: 15px;
+    text-align: center;
+    width: 350px;
+    box-shadow: 0 0 20px rgba(255,255,255,0.2);
+}
+.modal h2 { 
+    margin-top: 0; 
+    font-size: 24px;
+}
+.modal p {
+    color: #b3b3b3;
+    margin: 15px 0;
+}
+.modal button {
+    margin-top: 10px;
+    padding: 12px 24px;
+    font-size: 16px;
+    border: none;
+    border-radius: 8px;
+    cursor: pointer;
+    font-weight: bold;
+    transition: 0.2s;
+}
+.btn-download { background: #0086fe; color: white; }
+.btn-download:hover { background: #006ae0; }
+.btn-play { background: #4CAF50; color: white; }
+.btn-play:hover { background: #45a049; }
+.btn-close { background: #444; color: white; margin-top: 15px !important; }
+.btn-close:hover { background: #555; }
+
+/* LAYAR UTAMA RENDER GAME (IFRAME) */
+#gameScreenContainer {
+    display: none;
+    position: fixed;
+    top: 0; left: 0; width: 100%; height: 100%;
+    background: black;
+    z-index: 2000;
+}
+#gameFrame {
+    width: 100%;
+    height: calc(100% - 50px);
+    border: none;
+    background: white;
+}
+#closeGameBtn {
+    width: 100%;
+    height: 50px;
+    background: #ff3333;
+    color: white;
+    font-size: 18px;
+    font-weight: bold;
+    border: none;
+    cursor: pointer;
+    transition: 0.2s;
+}
+#closeGameBtn:hover { background: #cc0000; }
+
+#fileInput { display: none; }
+</style>
+</head>
+<body>
+
+<div id="game">
+    <div id="jumlahgameBox">
+        jumlah game: <span id="counter">0</span>
+    </div>
+
+    <button id="btngame1" class="btn-game" data-index="1">game 1</button>
+    <button id="btngame2" class="btn-game" data-index="2">game 2</button>
+    <button id="btngame3" class="btn-game" data-index="3">game 3</button>
+    <button id="btngame4" class="btn-game" data-index="4">game 4</button>
+    <button id="btngame5" class="btn-game" data-index="5">game 5</button>
+    <button id="btngame6" class="btn-game" data-index="6">game 6</button>
+    <button id="btngame7" class="btn-game" data-index="7">game 7</button>
+    <button id="btngame8" class="btn-game" data-index="8">game 8</button>
+    <button id="btngame9" class="btn-game" data-index="9">game 9</button>
+    <button id="btngame10" class="btn-game" data-index="10">game 10</button>
+    <button id="btngame11" class="btn-game" data-index="11">game 11</button>
+    <button id="btngame12" class="btn-game" data-index="12">game 12</button>
+</div>
+
+<input type="file" id="fileInput" accept=".html" multiple>
+
+<div id="downloadModal" class="modal">
+    <div class="modal-content">
+        <h2 id="modalGameTitle">Nama Game</h2>
+        <p id="modalGameStatus">Status: Belum diunduh</p>
+        <div id="modalActions"></div>
+        <br>
+        <button class="btn-close" onclick="closeModal()">Kembali</button>
+    </div>
+</div>
+
+<div id="gameScreenContainer">
+    <iframe id="gameFrame"></iframe>
+    <button id="closeGameBtn" onclick="exitGame()">Keluar ke Zarvick Store</button>
+</div>
+
+<script>
+// Database internal Zarvick Store (Versi V5 untuk mendukung format Link/URL)
+let storeData = JSON.parse(localStorage.getItem('zarvickStoreDataV5')) || {
+    games: {},       // Menyimpan nama game di setiap slot
+    gameCodes: {},   // Menyimpan isi teks HTML ATAU Link URL game
+    isLink: {},      // Penanda: true jika input berupa Link, false jika file HTML
+    downloaded: {}   // Status unduhan (true/false)
+};
+
+let activeSlot = null;
+
+// 1. FUNGSI UPDATE TAMPILAN TOMBOL & COUNTER
+function updateUI() {
+    let totalDownloaded = 0;
+    for (let i = 1; i <= 12; i++) {
+        const btn = document.getElementById(`btngame${i}`);
+        const savedGameName = storeData.games[i];
+
+        if (savedGameName) {
+            btn.innerText = savedGameName;
+            if (storeData.downloaded[i]) {
+                btn.classList.add('downloaded');
+                totalDownloaded++;
+            } else {
+                btn.classList.remove('downloaded');
+            }
+        } else {
+            btn.innerText = `game ${i}`;
+            btn.classList.remove('downloaded');
+        }
+    }
+    document.getElementById('counter').innerText = totalDownloaded;
+}
+
+// 2. FUNGSI AUTO-SAVE KE LOCALSTORAGE
+function commitSave() {
+    try {
+        localStorage.setItem('zarvickStoreDataV5', JSON.stringify(storeData));
+    } catch (err) {
+        alert("Peringatan: Ukuran penyimpanan melebihi batas browser!");
+    }
+    updateUI();
+}
+
+// 3. SHORTCUT KEYBOARD (Ctrl + Shift + P) - MEMILIKIK PILIHAN FILE ATAU LINK
+window.addEventListener('keydown', function(event) {
+    if (event.ctrlKey && event.shiftKey && event.key.toLowerCase() === 'p') {
+        event.preventDefault(); 
+        
+        // Memunculkan pilihan kepada user
+        let pilihan = prompt("Ketik '1' untuk memasukkan File HTML\nKetik '2' untuk memasukkan Link/URL Game:");
+        
+        if (pilihan === '1') {
+            document.getElementById('fileInput').click(); 
+        } else if (pilihan === '2') {
+            masukkanLinkGame();
+        }
+    }
+});
+
+// 4. FUNGSI KHUSUS INPUT LINK/URL GAME
+function masukkanLinkGame() {
+    let urlGame = prompt("Masukkan Link/URL Game kamu (Contoh: https://example.com/game):");
+    if (!urlGame) return;
+
+    // Validasi sederhana memastikan input diawali http/https
+    if (!urlGame.startsWith('http://') && !urlGame.startsWith('https://')) {
+        alert("Link tidak valid! Pastikan diawali dengan http:// atau https://");
+        return;
+    }
+
+    let namaGame = prompt("Masukkan Nama Game untuk tombol toko:");
+    if (!namaGame) namaGame = "Game Link";
+
+    let slotFinder = 1;
+    while (storeData.games[slotFinder] && slotFinder <= 12) { 
+        slotFinder++; 
+    }
+
+    if (slotFinder <= 12) {
+        storeData.games[slotFinder] = namaGame;
+        storeData.gameCodes[slotFinder] = urlGame; // Simpan alamat link-nya
+        storeData.isLink[slotFinder] = true;       // Tandai bahwa ini adalah Link, bukan file teks
+        storeData.downloaded[slotFinder] = false;  
+        commitSave();
+    } else {
+        alert("Zarvick Store sudah penuh (Maksimal 12 game)!");
+    }
+}
+
+// 5. PROSES MEMBACA FILE KETIKA DI-OPEN (Sistem File Lokal)
+document.getElementById('fileInput').addEventListener('change', function(event) {
+    const selectedFiles = event.target.files;
+    let slotFinder = 1;
+
+    for (let i = 0; i < selectedFiles.length; i++) {
+        const targetFile = selectedFiles[i];
+
+        while (storeData.games[slotFinder] && slotFinder <= 12) { 
+            slotFinder++; 
+        }
+
+        if (slotFinder <= 12) {
+            const currentSlot = slotFinder;
+            let formattedName = targetFile.name.replace(/\.[^/.]+$/, ""); 
+
+            const fileReader = new FileReader();
+            fileReader.onload = function(e) {
+                storeData.games[currentSlot] = formattedName;
+                storeData.gameCodes[currentSlot] = e.target.result; 
+                storeData.isLink[currentSlot] = false;             // Tandai bahwa ini File HTML asli
+                storeData.downloaded[currentSlot] = false;         
+                commitSave();
+            };
+            fileReader.readAsText(targetFile);
+            slotFinder++;
+        }
+    }
+    event.target.value = ''; 
+});
+
+// 6. EVENT KETIKA TOMBOL GAME DI-KLIK
+document.querySelectorAll('.btn-game').forEach(button => {
+    button.addEventListener('click', function() {
+        const targetSlot = this.getAttribute('data-index');
+        const selectedGameName = storeData.games[targetSlot];
+
+        if (!selectedGameName) {
+            alert("Slot ini kosong!\nSilakan tekan tombol [ Ctrl + Shift + P ] untuk memasukkan File atau Link game kamu.");
+            return;
+        }
+
+        activeSlot = targetSlot;
+        document.getElementById('modalGameTitle').innerText = selectedGameName;
+        
+        const actionArea = document.getElementById('modalActions');
+        const statusLabel = document.getElementById('modalGameStatus');
+        actionArea.innerHTML = ''; 
+
+        if (storeData.downloaded[targetSlot]) {
+            statusLabel.innerText = "Status: Terpasang di Sistem";
+            actionArea.innerHTML = `<button class="btn-play" onclick="launchGameEngine()">Mainkan Game</button>`;
+        } else {
+            statusLabel.innerText = "Status: Tersedia di Cloud (Belum Diunduh)";
+            actionArea.innerHTML = `<button class="btn-download" onclick="executeDownloadProcess()">Download Aplikasi</button>`;
+        }
+
+        document.getElementById('downloadModal').style.display = 'flex';
+    });
+});
+
+// 7. PROSES DOWNLOAD GAME DI POP-UP
+function executeDownloadProcess() {
+    if (activeSlot) {
+        storeData.downloaded[activeSlot] = true;
+        commitSave();
+
+        document.getElementById('modalGameStatus').innerText = "Status: Terpasang di Sistem";
+        document.getElementById('modalActions').innerHTML = `<button class="btn-play" onclick="launchGameEngine()">Mainkan Game</button>`;
+    }
+}
+
+// 8. ENGINE UTAMA JALANKAN GAME (MENDUKUNG FILE BLOB & URL LINK)
+function launchGameEngine() {
+    const rawData = storeData.gameCodes[activeSlot];
+    if (!rawData) {
+        alert("Gagal memuat data game!");
+        return;
+    }
+    closeModal();
+
+    const gameView = document.getElementById('gameScreenContainer');
+    const screenFrame = document.getElementById('gameFrame');
+    
+    gameView.style.display = 'block';
+
+    // Cek apakah data game tersebut merupakan Link internet atau File HTML lokal
+    if (storeData.isLink[activeSlot] === true) {
+        // Jika LINK: Langsung arahkan src iframe ke URL tersebut
+        screenFrame.src = rawData;
+    } else {
+        // Jika FILE: Ubah teks menjadi Blob URL seperti sebelumnya
+        const blob = new Blob([rawData], { type: 'text/html' });
+        const blobURL = URL.createObjectURL(blob);
+        screenFrame.src = blobURL;
+    }
+}
+
+// 9. FUNGSI KELUAR DARI MODE BERMAIN GAME
+function exitGame() {
+    const screenFrame = document.getElementById('gameFrame');
+    
+    if (screenFrame.src.startsWith('blob:')) {
+        URL.revokeObjectURL(screenFrame.src);
+    }
+
+    document.getElementById('gameScreenContainer').style.display = 'none';
+    screenFrame.src = "about:blank"; 
+}
+
+// 10. FUNGSI MENUTUP MODAL/POP-UP
+function closeModal() {
+    document.getElementById('downloadModal').style.display = 'none';
+}
+
+// Jalankan sistem pembacaan database saat web dibuka
+updateUI();
+</script>
+</body>
+</html>
